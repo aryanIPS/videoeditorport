@@ -100,6 +100,21 @@ export function isEmbedSource(sourceType: VideoSourceType): boolean {
   return sourceType === 'youtube' || sourceType === 'vimeo' || sourceType === 'gdrive';
 }
 
+export function getAutoThumbnailUrl(sourceType: VideoSourceType, url: string): string {
+  if (!url) return '';
+  if (sourceType === 'youtube') {
+    const id = getYouTubeId(url);
+    return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '';
+  }
+  return '';
+}
+
+export function withMediaTimeFragment(url: string, seconds = 0.5): string {
+  if (!url) return '';
+  if (url.includes('#')) return url;
+  return `${url}#t=${seconds}`;
+}
+
 export function getEmbedUrl(
   sourceType: VideoSourceType,
   url: string,

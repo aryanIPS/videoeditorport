@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ExternalLink, Film, X } from 'lucide-react';
 import { getEmbedUrl, isEmbedSource, resolveMediaUrl } from '../lib/media';
-import { VIDEO_SOURCE_LABELS, type Project, type ShowreelData } from '../types/portfolio';
+import type { Project, ShowreelData } from '../types/portfolio';
 
 export type ModalMediaItem =
   | { kind: 'project'; project: Project }
@@ -139,7 +139,7 @@ export function VideoPlayerModal({ item, onClose }: VideoPlayerModalProps) {
                 <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#E03131] truncate">
                   {item.kind === 'showreel'
                     ? 'Screening Room · Showreel'
-                    : `${item.project.category} · ${VIDEO_SOURCE_LABELS[item.project.sourceType]}${
+                    : `${item.project.category}${
                         item.project.duration ? ` · ${item.project.duration}` : ''
                       }`}
                 </p>
@@ -175,9 +175,9 @@ export function VideoPlayerModal({ item, onClose }: VideoPlayerModalProps) {
                     item.project.thumbnailUrl,
                     item.project.title,
                     item.project.format === 'portrait'
-                      ? 'aspect-[9/16] max-h-[70vh] mx-auto'
+                      ? 'aspect-[9/16] max-h-[75vh] w-auto max-w-full mx-auto'
                       : item.project.format === 'square'
-                      ? 'aspect-square max-h-[68vh] mx-auto'
+                      ? 'aspect-square max-h-[70vh] w-auto max-w-full mx-auto'
                       : 'aspect-video w-full'
                   )}
             </div>
