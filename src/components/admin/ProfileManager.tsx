@@ -7,7 +7,7 @@ import {
   resolveMediaUrl,
 } from '../../lib/media';
 import { getReadableFirebaseError } from '../../lib/firebase';
-import { DEFAULT_PORTRAIT_IMAGE, LEGACY_PORTRAIT_IMAGE } from '../../lib/defaults';
+import { DEFAULT_PORTRAIT_IMAGE, LEGACY_PORTRAIT_IMAGES } from '../../lib/defaults';
 import { AdminNotice, inputClass, labelClass, primaryBtnClass } from './AdminUI';
 
 interface ProfileManagerProps {
@@ -18,8 +18,9 @@ interface ProfileManagerProps {
 export function ProfileManager({ initial, onSaved }: ProfileManagerProps) {
   const [form, setForm] = useState<ProfileData>(() => ({
     ...initial,
-    photoUrl:
-      initial.photoUrl === LEGACY_PORTRAIT_IMAGE ? DEFAULT_PORTRAIT_IMAGE : initial.photoUrl,
+    photoUrl: LEGACY_PORTRAIT_IMAGES.includes(initial.photoUrl)
+      ? DEFAULT_PORTRAIT_IMAGE
+      : initial.photoUrl,
   }));
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ kind: 'success' | 'error'; message: string } | null>(
