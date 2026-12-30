@@ -1,0 +1,478 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net — default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerEmail() {
+      return isVerified() && request.auth.token.email == 'aureviastudeoo@gmail.com';
+    }
+
+    function isAdmin() {
+      return isOwnerEmail() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isBoundedStringList(val, maxLen) {
+      return val is list && val.size() <= maxLen && (val.size() == 0 || val[0] is string);
+    }
+
+    function isBoundedMapList(val, maxLen) {
+      return val is list && val.size() <= maxLen && (val.size() == 0 || val[0] is map);
+    }
+
+    function isValidProjectCategory(cat) {
+      return cat in [
+        'Cinematic Edits',
+        'Automotive Edits',
+        'Product Commercials',
+        'Motion Graphics',
+        'Visual Effects',
+        'Reels',
+        'AI Filmmaking',
+        'Documentaries',
+        'Experimental',
+        'Short Films',
+        'Cinematic Editing',
+        'Social Media Reels',
+        'Documentary Editing',
+        'Experimental Edits'
+      ];
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'format', 'sourceType',
+          'status', 'featured', 'order', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'format', 'duration', 'description',
+          'software', 'techniques', 'contribution', 'completionDate',
+          'sourceType', 'videoUrl', 'videoStoragePath',
+          'previewUrl', 'previewStoragePath',
+          'thumbnailUrl', 'thumbnailStoragePath',
+          'featured', 'status', 'order', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.category is string && isValidProjectCategory(data.category)
+        && data.format in ['landscape', 'portrait', 'square']
+        && data.sourceType in ['upload', 'youtube', 'vimeo', 'gdrive', 'direct']
+        && data.status in ['draft', 'published']
+        && data.featured is bool
+        && data.order is number
+        && data.createdBy is string && data.createdBy.size() > 0 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && isOptString(data, 'duration', 20)
+        && isOptString(data, 'description', 2000)
+        && isOptString(data, 'contribution', 600)
+        && isOptString(data, 'completionDate', 40)
+        && isOptString(data, 'videoUrl', 1200)
+        && isOptString(data, 'videoStoragePath', 500)
+        && isOptString(data, 'previewUrl', 1200)
+        && isOptString(data, 'previewStoragePath', 500)
+        && isOptString(data, 'thumbnailUrl', 1200)
+        && isOptString(data, 'thumbnailStoragePath', 500)
+        && (!('software' in data) || isBoundedStringList(data.software, 12))
+        && (!('techniques' in data) || isBoundedStringList(data.techniques, 16));
+    }
+
+    function isValidComparison(data) {
+      return data.keys().hasAll([
+          'title', 'breakdownType', 'mediaType', 'status', 'order', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'breakdownType', 'mediaType',
+          'beforeUrl', 'beforeStoragePath',
+          'afterUrl', 'afterStoragePath',
+          'timelineImageUrl', 'timelineStoragePath',
+          'nodeGraphImageUrl', 'nodeGraphStoragePath',
+          'explanation', 'software', 'status', 'order', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.breakdownType in ['Colour Grading', 'Motion Graphics', 'Visual Effects', 'Editing']
+        && data.mediaType in ['image', 'video']
+        && data.status in ['draft', 'published']
+        && data.order is number
+        && data.updatedAt is timestamp
+        && isOptString(data, 'beforeUrl', 1200)
+        && isOptString(data, 'beforeStoragePath', 500)
+        && isOptString(data, 'afterUrl', 1200)
+        && isOptString(data, 'afterStoragePath', 500)
+        && isOptString(data, 'timelineImageUrl', 1200)
+        && isOptString(data, 'timelineStoragePath', 500)
+        && isOptString(data, 'nodeGraphImageUrl', 1200)
+        && isOptString(data, 'nodeGraphStoragePath', 500)
+        && isOptString(data, 'explanation', 2000)
+        && (!('software' in data) || isBoundedStringList(data.software, 12));
+    }
+
+    function isValidSoftwareTool(data) {
+      return data.keys().hasAll(['name', 'status', 'order', 'updatedAt'])
+        && data.keys().hasOnly([
+          'name', 'shortCode', 'accentColor', 'iconUrl', 'iconStoragePath',
+          'status', 'order', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.status in ['draft', 'published']
+        && data.order is number
+        && data.updatedAt is timestamp
+        && isOptString(data, 'shortCode', 12)
+        && isOptString(data, 'accentColor', 24)
+        && isOptString(data, 'iconUrl', 1200)
+        && isOptString(data, 'iconStoragePath', 500);
+    }
+
+    function isValidSkillGroup(data) {
+      return data.keys().hasAll(['groupTitle', 'items', 'status', 'order', 'updatedAt'])
+        && data.keys().hasOnly([
+          'trackCode', 'groupTitle', 'color', 'nodeKey',
+          'items', 'entries', 'status', 'order', 'updatedAt'
+        ])
+        && data.groupTitle is string && data.groupTitle.size() >= 1 && data.groupTitle.size() <= 80
+        && isBoundedStringList(data.items, 40)
+        && (!('entries' in data) || isBoundedMapList(data.entries, 40))
+        && isOptString(data, 'trackCode', 12)
+        && isOptString(data, 'color', 24)
+        && isOptString(data, 'nodeKey', 40)
+        && data.status in ['draft', 'published']
+        && data.order is number
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTimelineEntry(data) {
+      return data.keys().hasAll(['type', 'title', 'status', 'order', 'updatedAt'])
+        && data.keys().hasOnly([
+          'type', 'title', 'organization', 'location',
+          'period', 'description', 'order', 'status', 'updatedAt'
+        ])
+        && data.type in ['experience', 'internship', 'education', 'project', 'certification', 'achievement']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.status in ['draft', 'published']
+        && data.order is number
+        && data.updatedAt is timestamp
+        && isOptString(data, 'organization', 140)
+        && isOptString(data, 'location', 100)
+        && isOptString(data, 'period', 60)
+        && isOptString(data, 'description', 1000);
+    }
+
+    function isValidProfileSiteDoc(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly([
+          'name', 'professionalTitle', 'tagline', 'aboutBio',
+          'photoUrl', 'photoStoragePath', 'location', 'education',
+          'experience', 'languages', 'interests', 'objectives',
+          'availability', 'updatedAt'
+        ])
+        && data.updatedAt is timestamp
+        && isOptString(data, 'name', 100)
+        && isOptString(data, 'professionalTitle', 120)
+        && isOptString(data, 'tagline', 160)
+        && isOptString(data, 'aboutBio', 2000)
+        && isOptString(data, 'photoUrl', 1200)
+        && isOptString(data, 'photoStoragePath', 500)
+        && isOptString(data, 'location', 120)
+        && isOptString(data, 'education', 300)
+        && isOptString(data, 'experience', 300)
+        && isOptString(data, 'languages', 200)
+        && isOptString(data, 'interests', 400)
+        && isOptString(data, 'objectives', 600)
+        && isOptString(data, 'availability', 160);
+    }
+
+    function isValidShowreelSiteDoc(data) {
+      return data.keys().hasAll(['sourceType', 'updatedAt'])
+        && data.keys().hasOnly([
+          'sourceType', 'title', 'videoUrl', 'videoStoragePath',
+          'posterUrl', 'posterStoragePath', 'updatedAt'
+        ])
+        && data.sourceType in ['none', 'upload', 'youtube', 'vimeo', 'gdrive', 'direct']
+        && data.updatedAt is timestamp
+        && isOptString(data, 'title', 120)
+        && isOptString(data, 'videoUrl', 1200)
+        && isOptString(data, 'videoStoragePath', 500)
+        && isOptString(data, 'posterUrl', 1200)
+        && isOptString(data, 'posterStoragePath', 500);
+    }
+
+    function isValidResumeSiteDoc(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly([
+          'fileUrl', 'storagePath', 'fileName', 'updatedAtLabel', 'updatedAt'
+        ])
+        && data.updatedAt is timestamp
+        && isOptString(data, 'fileUrl', 1200)
+        && isOptString(data, 'storagePath', 500)
+        && isOptString(data, 'fileName', 160)
+        && isOptString(data, 'updatedAtLabel', 60);
+    }
+
+    function isValidContactSiteDoc(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly([
+          'email', 'linkedin', 'instagram', 'youtube',
+          'phone', 'showPhone', 'updatedAt'
+        ])
+        && data.updatedAt is timestamp
+        && isOptString(data, 'email', 160)
+        && isOptString(data, 'linkedin', 300)
+        && isOptString(data, 'instagram', 300)
+        && isOptString(data, 'youtube', 300)
+        && isOptString(data, 'phone', 40)
+        && (!('showPhone' in data) || data.showPhone is bool);
+    }
+
+    function isValidSettingsSiteDoc(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly([
+          'siteTitle', 'siteSubtitle', 'seoDescription',
+          'showDemoWhenEmpty', 'showIntroAnimation',
+          'introPhrase1', 'introPhrase2', 'introRoleLabel',
+          'filmGrainEnabled', 'vignetteEnabled',
+          'footerNote', 'updatedAt'
+        ])
+        && data.updatedAt is timestamp
+        && isOptString(data, 'siteTitle', 100)
+        && isOptString(data, 'siteSubtitle', 140)
+        && isOptString(data, 'seoDescription', 300)
+        && isOptString(data, 'introPhrase1', 140)
+        && isOptString(data, 'introPhrase2', 80)
+        && isOptString(data, 'introRoleLabel', 120)
+        && isOptString(data, 'footerNote', 200)
+        && (!('showDemoWhenEmpty' in data) || data.showDemoWhenEmpty is bool)
+        && (!('showIntroAnimation' in data) || data.showIntroAnimation is bool)
+        && (!('filmGrainEnabled' in data) || data.filmGrainEnabled is bool)
+        && (!('vignetteEnabled' in data) || data.vignetteEnabled is bool);
+    }
+
+    function isValidToolkitSiteDoc(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly([
+          'chapterLabel', 'heading', 'subtitle', 'quote', 'updatedAt'
+        ])
+        && data.updatedAt is timestamp
+        && isOptString(data, 'chapterLabel', 80)
+        && isOptString(data, 'heading', 80)
+        && isOptString(data, 'subtitle', 160)
+        && isOptString(data, 'quote', 300);
+    }
+
+    function isValidSiteDoc(docId, data) {
+      return (docId == 'profile' && isValidProfileSiteDoc(data))
+        || (docId == 'showreel' && isValidShowreelSiteDoc(data))
+        || (docId == 'resume' && isValidResumeSiteDoc(data))
+        || (docId == 'contact' && isValidContactSiteDoc(data))
+        || (docId == 'settings' && isValidSettingsSiteDoc(data))
+        || (docId == 'toolkit' && isValidToolkitSiteDoc(data));
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'note', 'updatedAt'])
+        && data.email is string && data.email.size() > 3 && data.email.size() <= 200
+        && data.updatedAt is timestamp
+        && isOptString(data, 'note', 200);
+    }
+
+    // 3. Collection Rules
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+
+      allow create: if isSignedIn()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'format', 'duration', 'description',
+          'software', 'techniques', 'contribution', 'completionDate',
+          'sourceType', 'videoUrl', 'videoStoragePath',
+          'previewUrl', 'previewStoragePath',
+          'thumbnailUrl', 'thumbnailStoragePath',
+          'featured', 'status', 'order', 'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isSignedIn() && isValidId(projectId) && isAdmin();
+    }
+
+    match /comparisons/{comparisonId} {
+      allow get: if isValidId(comparisonId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+
+      allow create: if isSignedIn()
+        && isValidId(comparisonId)
+        && isValidComparison(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(comparisonId)
+        && isValidComparison(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'breakdownType', 'mediaType',
+          'beforeUrl', 'beforeStoragePath',
+          'afterUrl', 'afterStoragePath',
+          'timelineImageUrl', 'timelineStoragePath',
+          'nodeGraphImageUrl', 'nodeGraphStoragePath',
+          'explanation', 'software', 'status', 'order', 'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isSignedIn() && isValidId(comparisonId) && isAdmin();
+    }
+
+    match /software/{softwareId} {
+      allow get: if isValidId(softwareId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+
+      allow create: if isSignedIn()
+        && isValidId(softwareId)
+        && isValidSoftwareTool(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(softwareId)
+        && isValidSoftwareTool(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'shortCode', 'accentColor', 'iconUrl', 'iconStoragePath',
+          'status', 'order', 'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isSignedIn() && isValidId(softwareId) && isAdmin();
+    }
+
+    match /skills/{skillId} {
+      allow get: if isValidId(skillId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+
+      allow create: if isSignedIn()
+        && isValidId(skillId)
+        && isValidSkillGroup(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(skillId)
+        && isValidSkillGroup(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'trackCode', 'groupTitle', 'color', 'nodeKey',
+          'items', 'entries', 'status', 'order', 'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isSignedIn() && isValidId(skillId) && isAdmin();
+    }
+
+    match /timeline/{entryId} {
+      allow get: if isValidId(entryId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+
+      allow create: if isSignedIn()
+        && isValidId(entryId)
+        && isValidTimelineEntry(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(entryId)
+        && isValidTimelineEntry(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'type', 'title', 'organization', 'location',
+          'period', 'description', 'order', 'status', 'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isSignedIn() && isValidId(entryId) && isAdmin();
+    }
+
+    match /site/{docId} {
+      allow get: if isValidId(docId) && docId in ['profile', 'showreel', 'resume', 'contact', 'settings', 'toolkit'];
+
+      allow create: if isSignedIn()
+        && isValidId(docId)
+        && docId in ['profile', 'showreel', 'resume', 'contact', 'settings', 'toolkit']
+        && isValidSiteDoc(docId, incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(docId)
+        && docId in ['profile', 'showreel', 'resume', 'contact', 'settings', 'toolkit']
+        && isValidSiteDoc(docId, incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow delete: if isSignedIn()
+        && isValidId(docId)
+        && docId in ['profile', 'showreel', 'resume', 'contact', 'settings', 'toolkit']
+        && isAdmin();
+    }
+
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isSignedIn() && isAdmin();
+
+      allow create: if isSignedIn()
+        && isValidId(uid)
+        && isValidAdminUser(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(uid)
+        && isValidAdminUser(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'note', 'updatedAt'])
+        && isAdmin();
+
+      allow delete: if isSignedIn() && isValidId(uid) && isAdmin();
+    }
+  }
+}

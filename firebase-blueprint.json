@@ -1,0 +1,175 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "A video editing portfolio project supporting 5 video source methods and optional preview clips.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 60 },
+        "format": { "type": "string", "enum": ["landscape", "portrait", "square"] },
+        "duration": { "type": "string", "maxLength": 20 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "software": { "type": "array", "description": "Up to 12 software tools used." },
+        "techniques": { "type": "array", "description": "Up to 16 editing techniques used." },
+        "contribution": { "type": "string", "maxLength": 600 },
+        "completionDate": { "type": "string", "maxLength": 40 },
+        "sourceType": { "type": "string", "enum": ["upload", "youtube", "vimeo", "gdrive", "direct"] },
+        "videoUrl": { "type": "string", "maxLength": 1200 },
+        "videoStoragePath": { "type": "string", "maxLength": 500 },
+        "previewUrl": { "type": "string", "maxLength": 1200 },
+        "previewStoragePath": { "type": "string", "maxLength": 500 },
+        "thumbnailUrl": { "type": "string", "maxLength": 1200 },
+        "thumbnailStoragePath": { "type": "string", "maxLength": 500 },
+        "featured": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "order": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "category",
+        "format",
+        "sourceType",
+        "status",
+        "featured",
+        "order",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Comparison": {
+      "title": "Comparison",
+      "description": "Before-and-after editing breakdown with raw/edited media, timeline and node screenshots.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "breakdownType": {
+          "type": "string",
+          "enum": ["Colour Grading", "Motion Graphics", "Visual Effects", "Editing"]
+        },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "beforeUrl": { "type": "string", "maxLength": 1200 },
+        "beforeStoragePath": { "type": "string", "maxLength": 500 },
+        "afterUrl": { "type": "string", "maxLength": 1200 },
+        "afterStoragePath": { "type": "string", "maxLength": 500 },
+        "timelineImageUrl": { "type": "string", "maxLength": 1200 },
+        "timelineStoragePath": { "type": "string", "maxLength": 500 },
+        "nodeGraphImageUrl": { "type": "string", "maxLength": 1200 },
+        "nodeGraphStoragePath": { "type": "string", "maxLength": 500 },
+        "explanation": { "type": "string", "maxLength": 2000 },
+        "software": { "type": "array", "description": "Up to 12 software tools." },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "breakdownType", "mediaType", "status", "order", "updatedAt"]
+    },
+    "SoftwareTool": {
+      "title": "SoftwareTool",
+      "description": "Confirmed post-production software displayed in THE TOOLKIT showcase.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "shortCode": { "type": "string", "maxLength": 12 },
+        "accentColor": { "type": "string", "maxLength": 24 },
+        "iconUrl": { "type": "string", "maxLength": 1200 },
+        "iconStoragePath": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "status", "order", "updatedAt"]
+    },
+    "SkillGroup": {
+      "title": "SkillGroup",
+      "description": "Timeline skill track containing editable skills linked to published video projects.",
+      "type": "object",
+      "properties": {
+        "trackCode": { "type": "string", "maxLength": 12 },
+        "groupTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "color": { "type": "string", "maxLength": 24 },
+        "nodeKey": { "type": "string", "maxLength": 40 },
+        "items": { "type": "array", "description": "Flat skill labels (up to 40)." },
+        "entries": { "type": "array", "description": "Structured skill items with status and linked project IDs (up to 40)." },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupTitle", "items", "status", "order", "updatedAt"]
+    },
+    "TimelineEntry": {
+      "title": "TimelineEntry",
+      "description": "Experience, internship, education, personal project, certification, or achievement entry.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["experience", "internship", "education", "project", "certification", "achievement"]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "organization": { "type": "string", "maxLength": 140 },
+        "location": { "type": "string", "maxLength": 100 },
+        "period": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "order": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "status", "order", "updatedAt"]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Singleton site config docs: profile, showreel, resume, contact, settings, toolkit.",
+      "type": "object",
+      "properties": {
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicit administrator UID allowlist entry.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 200 },
+        "note": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio video projects (5 video sources). Public read for published items only."
+    },
+    "/comparisons/{comparisonId}": {
+      "schema": { "$ref": "#/entities/Comparison" },
+      "description": "Before-and-after breakdown comparisons. Public read for published items only."
+    },
+    "/software/{softwareId}": {
+      "schema": { "$ref": "#/entities/SoftwareTool" },
+      "description": "Software showcase tools. Public read for published items only."
+    },
+    "/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/SkillGroup" },
+      "description": "Editable skill tracks with project links. Public read for published groups only."
+    },
+    "/timeline/{entryId}": {
+      "schema": { "$ref": "#/entities/TimelineEntry" },
+      "description": "Experience, education, certifications, and achievements. Public read for published items only."
+    },
+    "/site/{docId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Singleton site config documents: profile, showreel, resume, contact, settings, toolkit."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Administrator registry used by RBAC security rules."
+    }
+  }
+}
