@@ -12,7 +12,9 @@ import type {
 
 export const LEGACY_HERO_POSTER_IMAGE = '/src/assets/images/hero_showreel_poster_1798528183703.jpg';
 export const HERO_POSTER_IMAGE = '/src/assets/images/hero_interview_studio_1798618016462.jpg';
-export const DEFAULT_PORTRAIT_IMAGE = '/src/assets/images/about_portrait_aryan_1798528183120.jpg';
+export const LEGACY_PORTRAIT_IMAGE = '/src/assets/images/about_portrait_aryan_1798528183120.jpg';
+export const DEFAULT_PORTRAIT_IMAGE =
+  '/assets/aistudio/Golden-Hour_Portrait_by_the_Reflective_Channel_a704ac97.png';
 
 export const DEFAULT_PROFILE: ProfileData = {
   name: 'Aryan Sharma',

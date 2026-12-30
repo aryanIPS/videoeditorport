@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { User } from 'lucide-react';
-import { DEFAULT_PORTRAIT_IMAGE } from '../lib/defaults';
+import { DEFAULT_PORTRAIT_IMAGE, LEGACY_PORTRAIT_IMAGE } from '../lib/defaults';
 import { resolveMediaUrl } from '../lib/media';
 import type { ProfileData, TimelineEntry } from '../types/portfolio';
 
@@ -13,8 +13,10 @@ interface AboutSectionProps {
 export function AboutSection({ profile }: AboutSectionProps) {
   const prefersReduced = useReducedMotion();
   const [imgFailed, setImgFailed] = useState(false);
+  const rawPhotoUrl =
+    profile.photoUrl && profile.photoUrl !== LEGACY_PORTRAIT_IMAGE ? profile.photoUrl : '';
   const portraitSrc = resolveMediaUrl(
-    (!imgFailed && profile.photoUrl) || DEFAULT_PORTRAIT_IMAGE
+    (!imgFailed && rawPhotoUrl) || DEFAULT_PORTRAIT_IMAGE
   );
 
   return (
