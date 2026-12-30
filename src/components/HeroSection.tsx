@@ -4,7 +4,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, Download, Play, RotateCcw } from 'lucide-react';
 import { MagneticButton } from './MagneticButton';
 import { getEmbedUrl, isEmbedSource, resolveMediaUrl } from '../lib/media';
-import { HERO_POSTER_IMAGE, LEGACY_HERO_POSTER_IMAGE } from '../lib/defaults';
+import {
+  HERO_POSTER_IMAGE,
+  HERO_POSTER_MOBILE_IMAGE,
+  LEGACY_HERO_POSTER_IMAGE,
+} from '../lib/defaults';
 import type { ProfileData, ShowreelData } from '../types/portfolio';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -164,6 +168,9 @@ export function HeroSection({
   const posterSrc = resolveMediaUrl(
     !posterFailed && hasCustomPoster ? showreel.posterUrl! : HERO_POSTER_IMAGE
   );
+  const mobilePosterSrc = resolveMediaUrl(
+    !posterFailed && hasCustomPoster ? showreel.posterUrl! : HERO_POSTER_MOBILE_IMAGE
+  );
   const directVideoSrc = resolveMediaUrl(showreel.videoUrl);
 
   const isDirectLoop =
@@ -257,17 +264,17 @@ export function HeroSection({
       ref={sectionRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative min-h-[100svh] w-full overflow-hidden flex items-center justify-center bg-[#040404]"
+      className="relative min-h-[100svh] w-full overflow-hidden flex items-start md:items-center justify-center bg-[#040404]"
     >
       {/* Scroll Parallax Outer Layer */}
       <div
         ref={scrollParallaxRef}
         className="absolute inset-0 w-full h-full will-change-transform"
       >
-        {/* Minimal Depth-Based Mouse Parallax Layer */}
+        {/* Minimal Depth-Based Mouse Parallax Layer (no excess zoom on mobile) */}
         <div
           ref={mouseParallaxRef}
-          className="relative w-full h-full transition-transform duration-700 ease-out will-change-transform scale-[1.03]"
+          className="relative w-full h-full transition-transform duration-700 ease-out will-change-transform scale-100 md:scale-[1.03]"
         >
           {isDirectLoop ? (
             <video
@@ -290,13 +297,42 @@ export function HeroSection({
               />
             </div>
           ) : (
-            <img
-              src={posterSrc}
-              alt="Empty dark cinematic interview studio with wooden table, two chairs, warm amber softbox light, and cinema camera on tripod"
-              referrerPolicy="no-referrer"
-              onError={() => setPosterFailed(true)}
-              className="w-full h-full object-cover object-[50%_58%] opacity-100 hero-slow-push brightness-[0.98] contrast-[1.04]"
-            />
+            <>
+              {/* Desktop studio background (also used on mobile landscape) — completely unchanged */}
+              <img
+                src={posterSrc}
+                alt="Empty dark cinematic interview studio with wooden table, two chairs, warm amber softbox light, and cinema camera on tripod"
+                referrerPolicy="no-referrer"
+                onError={() => setPosterFailed(true)}
+                className="hidden md:block max-md:landscape:block w-full h-full object-cover object-[50%_58%] opacity-100 hero-slow-push brightness-[0.98] contrast-[1.04]"
+              />
+
+              {/* Dedicated mobile (<768px portrait) studio background — full table and both chairs visible */}
+              <div className="block md:hidden landscape:hidden relative w-full h-full overflow-hidden bg-[#040404]">
+                <img
+                  src={mobilePosterSrc}
+                  alt="Empty dark cinematic interview studio with wooden table, two chairs, and warm amber softbox light"
+                  referrerPolicy="no-referrer"
+                  onError={() => setPosterFailed(true)}
+                  className="absolute inset-x-0 bottom-0 w-full h-auto max-w-none opacity-100 brightness-[0.98] contrast-[1.04] select-none pointer-events-none"
+                  style={{
+                    WebkitMaskImage:
+                      'linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%)',
+                    maskImage:
+                      'linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%)',
+                  }}
+                />
+                {/* Soft atmospheric fade across upper ceiling */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[38%]"
+                  style={{
+                    background:
+                      'linear-gradient(to bottom, #040404 0%, rgba(4,4,4,0.85) 38%, rgba(4,4,4,0) 100%)',
+                  }}
+                />
+              </div>
+            </>
           )}
 
           {/* Subtle Volumetric Warm Amber Light Rays (originating from left softbox) */}
@@ -345,23 +381,23 @@ export function HeroSection({
         <div aria-hidden="true" className="absolute inset-0 hero-studio-vignette z-[5]" />
       </div>
 
-      {/* Center Stage Typography */}
-      <div className="relative z-20 max-w-[1360px] w-full mx-auto px-5 sm:px-10 pt-20 pb-36 md:pb-40 text-center flex flex-col items-center -translate-y-4 sm:-translate-y-6">
-        <p className="font-mono text-[11px] sm:text-[12px] uppercase tracking-[0.16em] text-[#E0DDD6] mb-5 drop-shadow-[0_1px_8px_rgba(0,0,0,0.8)]">
+      {/* Center Stage Typography (anchored above chairs on mobile, centered on desktop) */}
+      <div className="relative z-20 max-w-[1360px] w-full mx-auto px-5 sm:px-10 pt-16 sm:pt-20 pb-10 md:pt-20 md:pb-40 text-center flex flex-col items-center md:-translate-y-6">
+        <p className="font-mono text-[11px] sm:text-[12px] uppercase tracking-[0.16em] text-[#E0DDD6] mb-3 md:mb-5 drop-shadow-[0_1px_8px_rgba(0,0,0,0.8)]">
           The Opening
         </p>
 
         <h1
           ref={titleRef}
           className="font-heading font-bold uppercase text-[#FFFFFF] tracking-[-0.03em] leading-[0.94] text-balance drop-shadow-[0_8px_28px_rgba(0,0,0,0.72)]"
-          style={{ fontSize: 'clamp(3.25rem, 9.5vw, 8.5rem)' }}
+          style={{ fontSize: 'clamp(2.85rem, 9.5vw, 8.5rem)' }}
         >
           {(profile.name || 'ARYAN SHARMA').toUpperCase()}
         </h1>
 
         <p
           ref={quoteRef}
-          className="mt-5 font-category font-semibold text-[#EFECE6] tracking-[-0.01em] text-xl sm:text-2xl md:text-3xl text-balance max-w-2xl drop-shadow-[0_4px_18px_rgba(0,0,0,0.8)]"
+          className="mt-3 md:mt-5 font-category font-semibold text-[#EFECE6] tracking-[-0.01em] text-base sm:text-2xl md:text-3xl text-balance max-w-2xl drop-shadow-[0_4px_18px_rgba(0,0,0,0.8)]"
         >
           &ldquo;{profile.tagline || 'I turn footage into feeling.'}&rdquo;
         </p>
@@ -369,7 +405,7 @@ export function HeroSection({
         {(hasProjects || hasShowreel || hasResume) && (
           <div
             ref={ctaRef}
-            className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 w-full sm:w-auto"
+            className="mt-5 md:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 md:gap-3.5 w-full max-w-[240px] sm:max-w-none sm:w-auto"
           >
             {hasProjects && (
               <MagneticButton variant="primary" onClick={onExploreWork}>
@@ -397,7 +433,7 @@ export function HeroSection({
         <button
           type="button"
           onClick={onReplayIntro}
-          className="mt-8 md:hidden inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#C5C5C5] hover:text-[#FFFFFF] cursor-pointer drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]"
+          className="mt-4 md:hidden inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#C5C5C5] hover:text-[#FFFFFF] cursor-pointer drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]"
         >
           <RotateCcw className="w-3 h-3" aria-hidden="true" />
           <span>Replay Intro</span>
@@ -409,12 +445,12 @@ export function HeroSection({
         type="button"
         onClick={onExploreWork}
         aria-label="Scroll to Selected Work"
-        className="absolute bottom-16 md:bottom-20 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 group cursor-pointer"
+        className="absolute bottom-5 sm:bottom-8 md:bottom-20 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1.5 md:gap-2 group cursor-pointer"
       >
         <span className="font-mono text-[9px] uppercase tracking-[0.26em] text-[#D4D2CC] group-hover:text-[#FFFFFF] transition-colors drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
           Scroll
         </span>
-        <span className="relative h-10 w-[1px] bg-[#F5F5F5]/30 overflow-hidden">
+        <span className="relative h-8 md:h-10 w-[1px] bg-[#F5F5F5]/30 overflow-hidden">
           <span className="absolute top-0 left-0 w-full h-4 bg-[#E03131] animate-bounce" />
         </span>
       </button>

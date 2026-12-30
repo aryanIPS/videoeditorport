@@ -12,6 +12,7 @@ import type {
 
 export const LEGACY_HERO_POSTER_IMAGE = '/src/assets/images/hero_showreel_poster_1798528183703.jpg';
 export const HERO_POSTER_IMAGE = '/src/assets/images/hero_interview_studio_1798618016462.jpg';
+export const HERO_POSTER_MOBILE_IMAGE = '/src/assets/images/hero_studio_mobile_1798639055044.jpg';
 export const LEGACY_PORTRAIT_IMAGE = '/src/assets/images/about_portrait_aryan_1798528183120.jpg';
 export const LEGACY_PORTRAIT_IMAGES = [
   LEGACY_PORTRAIT_IMAGE,
