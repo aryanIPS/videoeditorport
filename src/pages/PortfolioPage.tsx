@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePortfolio } from '../contexts/PortfolioContext';
-import { CinematicIntro } from '../components/CinematicIntro';
 import { CameraHUD } from '../components/CameraHUD';
 import { TimelineNav, type TimelineClip } from '../components/TimelineNav';
 import { HeroSection } from '../components/HeroSection';
@@ -10,14 +9,11 @@ import { SkillsSection } from '../components/SkillsSection';
 import { AboutSection } from '../components/AboutSection';
 import { ContactSection } from '../components/ContactSection';
 import { VideoPlayerModal, type ModalMediaItem } from '../components/VideoPlayerModal';
-import { HERO_POSTER_IMAGE, LEGACY_HERO_POSTER_IMAGE } from '../lib/defaults';
 import { resolveMediaUrl } from '../lib/media';
 
 export function PortfolioPage() {
   const { data, loading } = usePortfolio();
   const [modalMedia, setModalMedia] = useState<ModalMediaItem | null>(null);
-  const [introDone, setIntroDone] = useState(false);
-  const [replayCount, setReplayCount] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeClipId, setActiveClipId] = useState('opening');
 
@@ -97,8 +93,11 @@ export function PortfolioPage() {
 
   const handleReplayIntro = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
-    setIntroDone(false);
-    setReplayCount((c) => c + 1);
+    const curtain = document.getElementById('intro-curtain');
+    if (!curtain) return;
+    document.documentElement.classList.remove('skip-intro-curtain');
+    const fresh = curtain.cloneNode(true) as HTMLElement;
+    curtain.parentNode?.replaceChild(fresh, curtain);
   }, []);
 
   return (
@@ -113,24 +112,8 @@ export function PortfolioPage() {
         <div className="fixed inset-0 cinema-vignette z-[52]" aria-hidden="true" />
       )}
 
-      {/* Mandatory 5-Phase GSAP Cinematic Opening Sequence */}
-      <CinematicIntro
-        enabled={data.settings.showIntroAnimation}
-        replayCount={replayCount}
-        phrase1={data.settings.introPhrase1 || 'Every story begins with a frame.'}
-        phrase2={data.settings.introPhrase2 || 'THIS IS MINE.'}
-        ownerName={data.profile.name || 'ARYAN SHARMA'}
-        roleLabel={data.settings.introRoleLabel || 'VIDEO EDITOR / VISUAL STORYTELLER'}
-        posterUrl={
-          data.showreel.posterUrl && data.showreel.posterUrl !== LEGACY_HERO_POSTER_IMAGE
-            ? data.showreel.posterUrl
-            : HERO_POSTER_IMAGE
-        }
-        onComplete={() => setIntroDone(true)}
-      />
-
-      {/* Global Fixed Camera Recording HUD (active across all public sections after intro) */}
-      {introDone && <CameraHUD mode="global" active={introDone} />}
+      {/* Global Fixed Camera Recording HUD (active immediately across all public sections) */}
+      <CameraHUD mode="global" active />
 
       {/* Video Editing Timeline Navigation */}
       <TimelineNav
@@ -147,7 +130,7 @@ export function PortfolioPage() {
         <HeroSection
           profile={data.profile}
           showreel={data.showreel}
-          introDone={introDone}
+          introDone
           hasProjects={hasProjects}
           hasShowreel={hasShowreel}
           hasResume={hasResume}

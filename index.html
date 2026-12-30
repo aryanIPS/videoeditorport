@@ -58,10 +58,147 @@
           );
         }
       })(window.location);
+
+      // Skip opening centre-split curtain on /admin (including GitHub Pages subpath).
+      (function () {
+        var path = window.location.pathname.replace(/\/+$/, '');
+        if (path === '/admin' || /\/admin(\/|$)/.test(path)) {
+          document.documentElement.classList.add('skip-intro-curtain');
+        }
+      })();
     </script>
+
+    <style>
+      /* Critical pure-CSS centre-split curtain: starts immediately on first paint, zero delay */
+      html,
+      body {
+        margin: 0;
+        background-color: #040404;
+        color: #f5f5f5;
+      }
+
+      .intro-curtain {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .intro-panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        height: 50vh;
+        height: 50dvh;
+        background-color: #040404;
+        pointer-events: none;
+        will-change: transform;
+        transform: translate3d(0, 0, 0);
+      }
+
+      .intro-panel--top {
+        top: 0;
+        animation: intro-split-top 750ms cubic-bezier(0.22, 1, 0.36, 1) 0ms 1 forwards;
+      }
+
+      .intro-panel--bottom {
+        bottom: 0;
+        animation: intro-split-bottom 750ms cubic-bezier(0.22, 1, 0.36, 1) 0ms 1 forwards;
+      }
+
+      @keyframes intro-split-top {
+        from {
+          transform: translate3d(0, 0, 0);
+        }
+        to {
+          transform: translate3d(0, -100%, 0);
+        }
+      }
+
+      @keyframes intro-split-bottom {
+        from {
+          transform: translate3d(0, 0, 0);
+        }
+        to {
+          transform: translate3d(0, 100%, 0);
+        }
+      }
+
+      .skip-intro-curtain .intro-curtain,
+      .skip-intro-curtain .pre-hero {
+        display: none !important;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .intro-curtain {
+          display: none !important;
+        }
+      }
+
+      /* Pre-rendered essential hero content revealed underneath while panels split */
+      .pre-hero {
+        min-height: 100svh;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 5rem 1.25rem 9rem;
+        box-sizing: border-box;
+        background:
+          radial-gradient(ellipse 60% 48% at 24% 26%, rgba(214, 148, 66, 0.14) 0%, rgba(4, 4, 4, 0) 65%),
+          radial-gradient(ellipse 58% 36% at 50% 42%, rgba(28, 22, 18, 0.45) 0%, rgba(4, 4, 4, 0) 70%),
+          #040404;
+      }
+
+      .pre-hero__eyebrow {
+        margin: 0 0 1.25rem;
+        font-family: 'IBM Plex Mono', ui-monospace, monospace;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #e0ddd6;
+      }
+
+      .pre-hero__title {
+        margin: 0;
+        font-family: 'Space Grotesk', system-ui, sans-serif;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: -0.03em;
+        line-height: 0.94;
+        font-size: clamp(3.25rem, 9.5vw, 8.5rem);
+        color: #ffffff;
+      }
+
+      .pre-hero__tagline {
+        margin: 1.25rem 0 0;
+        font-family: 'Manrope', system-ui, sans-serif;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        font-size: clamp(1.25rem, 2.6vw, 1.875rem);
+        color: #efece6;
+        max-width: 42rem;
+      }
+    </style>
   </head>
   <body class="bg-[#040404] text-[#F5F5F5] antialiased selection:bg-[#E03131]/30 selection:text-[#F5F5F5]">
-    <div id="root"></div>
+    <div id="root">
+      <section class="pre-hero" aria-label="Aryan Sharma">
+        <p class="pre-hero__eyebrow">The Opening</p>
+        <h1 class="pre-hero__title">ARYAN SHARMA</h1>
+        <p class="pre-hero__tagline">&ldquo;I turn footage into feeling.&rdquo;</p>
+      </section>
+    </div>
+
+    <!-- Pure CSS Centre-Split Opening Curtain (outside #root so React mount cannot interrupt it) -->
+    <div id="intro-curtain" class="intro-curtain" aria-hidden="true">
+      <div class="intro-panel intro-panel--top"></div>
+      <div class="intro-panel intro-panel--bottom"></div>
+    </div>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
